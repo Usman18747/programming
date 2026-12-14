@@ -1,0 +1,4 @@
+1|PF|Arrays and Loops Lab Task|2026-12-10|20|Open
+2|PF|File Handling Mini Project|2026-12-16|30|Open
+3|Calculus|Limits and Derivatives Sheet|2026-12-12|15|Open
+4|ICT|Computer Architecture Report|2026-12-08|10|Closed

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System (CS111L)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div>
+                <h1>Student Management System</h1>
+                <p>CS111L C++ Backend (Arrays &amp; Structures, File Persistence) + HTML/CSS Interface</p>
+            </div>
+            <nav class="nav-links">
+                <a href="#students-section">Students &amp; GPA</a>
+                <a href="#search-section">Search</a>
+                <a href="#add-student">Add / Update</a>
+                <a href="#attendance-section">Attendance</a>
+                <a href="#assignments-section">Teacher Assignments</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {{STATUS_BANNER}}
+
+        <section class="stats-grid">
+            {{STATS_CARDS}}
+        </section>
+
+        <!-- Search Section -->
+        <section class="card" id="search-section">
+            <div class="card-header">
+                <h2>Search Student</h2>
+                <span class="badge badge-info">Binary Search (Roll No) &amp; Linear Search (Name)</span>
+            </div>
+            <form action="/#search-section" method="GET" class="form-grid">
+                <div class="form-group">
+                    <label for="searchType">Search Method</label>
+                    <select id="searchType" name="searchType">
+                        <option value="roll">Roll Number (Binary Search)</option>
+                        <option value="name">Student Name (Linear Search)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="query">Roll Number or Name</label>
+                    <input type="text" id="query" name="query" placeholder="e.g., 241009 or Ali" required>
+                </div>
+                <div class="form-group" style="justify-content: flex-end;">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+            </form>
+            {{SEARCH_RESULTS}}
+        </section>
+
+        <!-- Students Directory & Sorting -->
+        <section class="card" id="students-section">
+            <div class="card-header">
+                <h2>Student Records &amp; GPA Merit List</h2>
+                <div class="toolbar">
+                    <a href="/?sort=gpa_desc#students-section" class="btn btn-primary btn-sm">Sort by GPA (High &rarr; Low)</a>
+                    <a href="/?sort=gpa_asc#students-section" class="btn btn-secondary btn-sm">Sort by GPA (Low &rarr; High)</a>
+                    <a href="/?sort=roll_asc#students-section" class="btn btn-secondary btn-sm">Sort by Roll No</a>
+                    <a href="/?sort=name_asc#students-section" class="btn btn-secondary btn-sm">Sort by Name (A-Z)</a>
+                    <a href="/" class="btn btn-secondary btn-sm">Reset View</a>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Name</th>
+                            <th>Dept</th>
+                            <th>Sem</th>
+                            <th>Marks (PF / ICT / Calc / Eng / Phy)</th>
+                            <th>GPA</th>
+                            <th>Attendance</th>
+                            <th>Standing</th>
+                            <th>Quick Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{STUDENT_ROWS}}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Add & Update Forms -->
+        <div class="grid-2" id="add-student">
+            <section class="card">
+                <div class="card-header">
+                    <h2>Add New Student</h2>
+                </div>
+                <form action="/add-student" method="POST">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="add-roll">Roll Number (1000-999999)</label>
+                            <input type="number" id="add-roll" name="rollNo" min="1000" max="999999" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="add-name">Full Name</label>
+                            <input type="text" id="add-name" name="name" required>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="add-dept">Department</label>
+                            <input type="text" id="add-dept" name="department" placeholder="CS / AI / SE / DS / Cyber" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="add-sem">Semester (1-8)</label>
+                            <input type="number" id="add-sem" name="semester" min="1" max="8" value="1" required>
+                        </div>
+                    </div>
+
+                    <p class="sub-heading">Subject Marks (0 - 100)</p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="m-pf">PF</label>
+                            <input type="number" id="m-pf" name="m0" min="0" max="100" step="0.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="m-ict">ICT</label>
+                            <input type="number" id="m-ict" name="m1" min="0" max="100" step="0.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="m-calc">Calculus</label>
+                            <input type="number" id="m-calc" name="m2" min="0" max="100" step="0.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="m-eng">English</label>
+                            <input type="number" id="m-eng" name="m3" min="0" max="100" step="0.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="m-phy">Physics</label>
+                            <input type="number" id="m-phy" name="m4" min="0" max="100" step="0.5" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="add-total">Total Classes Held</label>
+                            <input type="number" id="add-total" name="totalClasses" min="0" max="500" value="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="add-att">Classes Attended</label>
+                            <input type="number" id="add-att" name="attendedClasses" min="0" max="500" value="0" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Student &amp; Save</button>
+                </form>
+
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+
+                <h3 style="font-size: 1rem; margin-bottom: 12px;">Update Student Profile</h3>
+                <form action="/update-student" method="POST">
+                    <div class="form-group">
+                        <label for="upd-prof-roll">Select Student</label>
+                        <select id="upd-prof-roll" name="rollNo" required>
+                            {{STUDENT_OPTIONS}}
+                        </select>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="upd-prof-name">New Full Name</label>
+                            <input type="text" id="upd-prof-name" name="name" placeholder="Enter updated name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="upd-prof-dept">New Department</label>
+                            <input type="text" id="upd-prof-dept" name="department" placeholder="CS / AI / SE / DS / Cyber" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="upd-prof-sem">New Semester</label>
+                            <input type="number" id="upd-prof-sem" name="semester" min="1" max="8" value="1" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Student Info</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Update Student Marks</h2>
+                </div>
+                <form action="/update-marks" method="POST">
+                    <div class="form-group">
+                        <label for="upd-roll">Select Student</label>
+                        <select id="upd-roll" name="rollNo" required>
+                            {{STUDENT_OPTIONS}}
+                        </select>
+                    </div>
+                    <p class="sub-heading">New Subject Marks (0 - 100)</p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="u-m0">PF</label>
+                            <input type="number" id="u-m0" name="m0" min="0" max="100" step="0.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="u-m1">ICT</label>
+                            <input type="number" id="u-m1" name="m1" min="0" max="100" step="0.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="u-m2">Calculus</label>
+                            <input type="number" id="u-m2" name="m2" min="0" max="100" step="0.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="u-m3">English</label>
+                            <input type="number" id="u-m3" name="m3" min="0" max="100" step="0.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="u-m4">Physics</label>
+                            <input type="number" id="u-m4" name="m4" min="0" max="100" step="0.5" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-accent">Update Marks &amp; Recalculate GPA</button>
+                </form>
+
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+
+                <h3 style="font-size: 1rem; margin-bottom: 12px;">Update Attendance Manually</h3>
+                <form action="/update-attendance" method="POST">
+                    <div class="form-group">
+                        <label for="att-roll">Select Student</label>
+                        <select id="att-roll" name="rollNo" required>
+                            {{STUDENT_OPTIONS}}
+                        </select>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="att-total">Total Classes</label>
+                            <input type="number" id="att-total" name="totalClasses" min="0" max="500" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="att-attended">Classes Attended</label>
+                            <input type="number" id="att-attended" name="attendedClasses" min="0" max="500" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Attendance</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Low Attendance Warning & 2-D Department Matrix -->
+        <div class="grid-2" id="attendance-section">
+            <section class="card">
+                <div class="card-header">
+                    <h2>Low Attendance Warnings (&lt; 75%)</h2>
+                    <span class="badge badge-warning">Automatic Threshold Check</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Dept</th>
+                                <th>Attended / Total</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{ATTENDANCE_ALERT_ROWS}}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Department Standing Matrix (2-D Array)</h2>
+                    <span class="badge badge-info">int deptMatrix[5][3]</span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Department</th>
+                                <th>Dean's List</th>
+                                <th>Good Standing</th>
+                                <th>Probation</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{DEPT_MATRIX_ROWS}}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Teacher Assignment Portal -->
+        <section class="card" id="assignments-section">
+            <div class="card-header">
+                <h2>Teacher Assignment Portal</h2>
+                <span class="badge badge-info">Saved to assignments.txt &amp; submissions.txt</span>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <h3 style="font-size: 1rem; margin-bottom: 12px;">Give / Post New Assignment</h3>
+                    <form action="/add-assignment" method="POST">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="as-id">Assignment ID (1-9999)</label>
+                                <input type="number" id="as-id" name="assignId" min="1" max="9999" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="as-sub">Subject</label>
+                                <input type="text" id="as-sub" name="subject" placeholder="PF / Calculus" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="as-title">Assignment Title</label>
+                            <input type="text" id="as-title" name="title" placeholder="e.g., Loops &amp; Arrays Lab Task" required>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="as-due">Due Date</label>
+                                <input type="date" id="as-due" name="dueDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="as-max">Max Marks (1-100)</label>
+                                <input type="number" id="as-max" name="maxMarks" min="1" max="100" value="10" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Post Assignment</button>
+                    </form>
+                </div>
+
+                <div>
+                    <h3 style="font-size: 1rem; margin-bottom: 12px;">Grade Student Assignment</h3>
+                    <form action="/grade-assignment" method="POST">
+                        <div class="form-group">
+                            <label for="gr-assign">Select Assignment</label>
+                            <select id="gr-assign" name="assignId" required>
+                                {{ASSIGNMENT_OPTIONS}}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gr-student">Select Student</label>
+                            <select id="gr-student" name="rollNo" required>
+                                {{STUDENT_OPTIONS}}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gr-score">Obtained Marks</label>
+                            <input type="number" id="gr-score" name="score" min="0" max="100" step="0.5" required>
+                        </div>
+                        <button type="submit" class="btn btn-accent">Record Grade</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="table-wrap" style="margin-top: 16px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Subject</th>
+                            <th>Title</th>
+                            <th>Due Date</th>
+                            <th>Max Marks</th>
+                            <th>Status</th>
+                            <th>Graded Submissions</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ASSIGNMENT_ROWS}}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="footer">
+            Student Management System &bull; C++ Backend (No Vectors) + Pure HTML &amp; CSS Interface (No JavaScript) &bull; Data persisted in <code>students.txt</code>, <code>assignments.txt</code>, <code>submissions.txt</code>
+        </footer>
+    </main>
+</body>
+</html>
